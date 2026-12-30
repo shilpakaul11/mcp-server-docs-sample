@@ -1,0 +1,35 @@
+name: Refresh Docs on Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  id-token: write
+
+jobs:
+  draft-release-docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository with full tag history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Claude Code to update docs
+        uses: anthropics/claude-code-action@v1
+        with:
+          # If using a subscription token instead of an API key, replace the line below with:
+          # claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_args: "--max-turns 15"
+          prompt: |
+            A new release (${{ github.event.release.tag_name }}) was just published.
+            1. Find the previous Git tag and run `git diff <previous-tag>..${{ github.event.release.tag_name }}` to inspect all code and schema changes.
+            2. Follow all rules in CLAUDE.md to update affected Markdown documentation in `docs/` (or `README.md`). Do not modify application source code.
+            3. Create a new branch named `docs/release-${{ github.event.release.tag_name }}`, commit your changes, push the branch, and open a pull request against `main` using `gh pr create`.
+            4. In the PR description, include a checklist of updated files, modified endpoints/parameters, and any `TODO(eng-review)` items for engineering sign-off.
