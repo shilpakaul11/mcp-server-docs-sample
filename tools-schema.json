@@ -6,6 +6,7 @@
       "inputSchema": {
         "type": "object",
         "properties": {
+          "timeout_ms": { "type": "integer", "default": 5000, "description": "Query timeout in milliseconds." }
           "service": {
             "type": "string",
             "description": "Exact microservice identifier (e.g., 'auth-api', 'payment-worker'). Omit to return all services."
