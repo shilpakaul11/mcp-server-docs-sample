@@ -1,0 +1,6 @@
+# Governance Gate: Require technical owner sign-off on all documentation and schema changes
+* @shilpakaul11
+/docs/ @shilpakaul11
+README.md @shilpakaul11
+tools-schema.json @shilpakaul11
+CLAUDE.md @shilpakaul11
