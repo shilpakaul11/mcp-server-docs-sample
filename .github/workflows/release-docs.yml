@@ -1,8 +1,15 @@
 name: Refresh Docs on Release
 
 on:
-  release:
-    types: [published]
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Release tag to document (e.g., v0.3.0)'
+        required: true
+        default: 'v0.3.0'
 
 permissions:
   contents: write
@@ -26,8 +33,8 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           claude_args: "--max-turns 15"
           prompt: |
-            A new release (${{ github.event.release.tag_name }}) was just published.
-            1. Find the previous Git tag and run `git diff <previous-tag>..${{ github.event.release.tag_name }}` to inspect all code and schema changes.
+            A new release (${{ inputs.tag_name || github.ref_name }}) was just published.
+            1. Find the previous Git tag and run `git diff <previous-tag>..${{ inputs.tag_name || github.ref_name }}` to inspect all code and schema changes.
             2. Follow all rules in CLAUDE.md to update affected Markdown documentation in `docs/` (or `README.md`). Do not modify application source code.
-            3. Create a new branch named `docs/release-${{ github.event.release.tag_name }}`, commit your changes, push the branch, and open a pull request against `main` using `gh pr create`.
+            3. Create a new branch named `docs/release-${{ inputs.tag_name || github.ref_name }}`, commit your changes, push the branch, and open a pull request against `main` using `gh pr create`.
             4. In the PR description, include a checklist of updated files, modified endpoints/parameters, and any `TODO(eng-review)` items for engineering sign-off.
