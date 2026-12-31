@@ -14,6 +14,11 @@
             "type": "string",
             "enum": ["P1", "P2", "P3"],
             "description": "Filter by severity level. Defaults to returning P1 and P2 only."
+          },
+          "limit": {
+            "type": "integer",
+            "default": 10,
+            "description": "Maximum number of active incidents to return (1-50)."
           }
         }
       },
