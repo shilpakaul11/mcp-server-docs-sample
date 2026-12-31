@@ -1,0 +1,23 @@
+{
+  "tools": [
+    {
+      "name": "get_active_incidents",
+      "description": "Retrieve currently open production incidents. Use this tool first when a user asks about outages, latency spikes, or service health. Do NOT use this tool to query historical incidents closed more than 24 hours ago.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": "string",
+            "description": "Exact microservice identifier (e.g., 'auth-api', 'payment-worker'). Omit to return all services."
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["P1", "P2", "P3"],
+            "description": "Filter by severity level. Defaults to returning P1 and P2 only."
+          }
+        }
+      },
+      "errorGuidance": "If the service name returns a 404, call list_services first to retrieve valid service slugs rather than guessing."
+    }
+  ]
+}
