@@ -1,0 +1,37 @@
+name: AI Docs Accuracy Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'docs/**'
+      - 'README.md'
+      - 'DESIGN_NOTES.md'
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  id-token: write
+
+jobs:
+  audit-docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Audit docs against source schemas and CLAUDE.md
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          claude_args: "--max-turns 10"
+          prompt: |
+            Perform an independent technical accuracy and governance audit on pull request #${{ github.event.pull_request.number }}.
+            1. Inspect the PR diff (`gh pr diff ${{ github.event.pull_request.number }}`) and compare every changed documentation line against `tools-schema.json`, `src/`, and the rules in `CLAUDE.md`.
+            2. Verify that every parameter name, data type, default value, enum option, and CLI/JSON example matches the source schema exactly.
+            3. Check that Diátaxis categorization, active voice, and negative constraints ("when NOT to use") are preserved without unverified claims.
+            4. Use `gh pr review` or `gh pr comment` to post a structured audit report listing any discrepancies, missing edge cases, or a clear sign-off recommendation for the human reviewer.
