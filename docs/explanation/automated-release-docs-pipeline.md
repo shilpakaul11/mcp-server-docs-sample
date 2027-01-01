@@ -27,7 +27,7 @@ flowchart LR
     EngSignOff -->|Approved| Main[(main branch)]
 
 
-Prerequisites
+## Prerequisites
 
 Before configuring the workflows, prepare your repository and authentication:
 1. Install the Claude GitHub App: Install the Claude GitHub App on your target repository so Claude can read diffs, push branches, and open pull requests.
