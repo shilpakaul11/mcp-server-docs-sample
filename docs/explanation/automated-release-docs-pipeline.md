@@ -26,3 +26,11 @@ flowchart LR
     PR -->|CODEOWNERS + Ruleset| EngSignOff{Engineering Sign-Off}
     EngSignOff -->|Approved| Main[(main branch)]
 
+
+Prerequisites
+
+Before configuring the workflows, prepare your repository and authentication:
+1. Install the Claude GitHub App: Install the Claude GitHub App on your target repository so Claude can read diffs, push branches, and open pull requests.
+2. Configure Repository Permissions: In your repository, go to Settings → Actions → General → Workflow permissions, select Read and write permissions, and check Allow GitHub Actions to create and approve pull requests.
+3. Add Your Authentication Secret: Go to Settings → Secrets and variables → Actions → New repository secret and add:
+CLAUDE_CODE_OAUTH_TOKEN (generated via claude setup-token on a Claude Pro, Max, Team, or Enterprise plan)
