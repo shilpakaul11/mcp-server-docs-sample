@@ -7,18 +7,31 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: 'Release tag to document (e.g., v0.3.0)'
+        description: 'Release tag to document (e.g., v0.4.0)'
         required: true
-        default: 'v0.3.0'
 
 permissions:
   contents: write
   pull-requests: write
   issues: write
+  actions: write
   id-token: write
 
 jobs:
+  # Job 1: Catches the v* tag push from a Release and re-triggers this workflow via workflow_dispatch
+  trigger-dispatch:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger workflow_dispatch for tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run release-docs.yml -f tag_name="${{ github.ref_name }}"
+
+  # Job 2: Runs Claude Code under the supported workflow_dispatch event
   draft-release-docs:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -33,8 +46,8 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           claude_args: "--max-turns 15"
           prompt: |
-            A new release (${{ inputs.tag_name || github.ref_name }}) was just published.
-            1. Find the previous Git tag and run `git diff <previous-tag>..${{ inputs.tag_name || github.ref_name }}` to inspect all code and schema changes.
+            A new release (${{ inputs.tag_name }}) was just published.
+            1. Find the previous Git tag and run `git diff <previous-tag>..${{ inputs.tag_name }}` to inspect all code and schema changes.
             2. Follow all rules in CLAUDE.md to update affected Markdown documentation in `docs/` (or `README.md`). Do not modify application source code.
-            3. Create a new branch named `docs/release-${{ inputs.tag_name || github.ref_name }}`, commit your changes, push the branch, and open a pull request against `main` using `gh pr create`.
+            3. Create a new branch named `docs/release-${{ inputs.tag_name }}`, commit your changes, push the branch, and open a pull request against `main` using `gh pr create`.
             4. In the PR description, include a checklist of updated files, modified endpoints/parameters, and any `TODO(eng-review)` items for engineering sign-off.
